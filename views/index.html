@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Army Eligibility Prediction - Login / Register</title>
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&amp;family=Oswald:wght@400;500;700&amp;family=Share+Tech+Mono&amp;display=swap" rel="stylesheet"/>
+<style>
+        /* Base Settings */
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #0f172a; /* Slate 900 */
+            color: #f8fafc;
+            overflow: hidden;
+        }
+
+        /* Military Grid Background */
+        .bg-grid-pattern {
+            background-image: 
+                linear-gradient(rgba(30, 41, 59, 0.5) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(30, 41, 59, 0.5) 1px, transparent 1px);
+            background-size: 50px 50px;
+        }
+
+        /* Radar/Scan Effect Animation */
+        @keyframes scan {
+            0% { top: 0%; opacity: 0; }
+            10% { opacity: 0.5; }
+            90% { opacity: 0.5; }
+            100% { top: 100%; opacity: 0; }
+        }
+        .scan-line {
+            position: absolute;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: rgba(251, 191, 36, 0.3);
+            box-shadow: 0 0 10px rgba(251, 191, 36, 0.5);
+            animation: scan 6s linear infinite;
+            pointer-events: none;
+        }
+
+        /* Tactical Card Styling */
+        .tactical-card {
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid #334155;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+            position: relative;
+        }
+
+        /* Corner Markers (HUD Style) */
+        .corner-marker {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border-color: #fbbf24; /* Amber 400 */
+            border-style: solid;
+            transition: all 0.3s ease;
+        }
+        .corner-tl { top: -1px; left: -1px; border-width: 3px 0 0 3px; }
+        .corner-tr { top: -1px; right: -1px; border-width: 3px 3px 0 0; }
+        .corner-bl { bottom: -1px; left: -1px; border-width: 0 0 3px 3px; }
+        .corner-br { bottom: -1px; right: -1px; border-width: 0 3px 3px 0; }
+
+        /* Form Inputs */
+        .military-input {
+            background-color: #1e293b; /* Slate 800 */
+            border: 1px solid #475569;
+            transition: all 0.3s;
+        }
+        .military-input:focus {
+            border-color: #fbbf24;
+            box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.2);
+        }
+        .input-icon-wrapper:focus-within i {
+            color: #fbbf24;
+        }
+
+        /* Typography */
+        .font-tech {
+            font-family: 'Share Tech Mono', monospace;
+        }
+        .font-heading {
+            font-family: 'Oswald', sans-serif;
+        }
+
+        /* Button Hover Effect */
+        .btn-military {
+            background: linear-gradient(180deg, #d97706 0%, #b45309 100%);
+            border-bottom: 3px solid #78350f;
+        }
+        .btn-military:hover {
+            filter: brightness(1.1);
+            transform: translateY(-1px);
+        }
+        .btn-military:active {
+            border-bottom-width: 1px;
+            transform: translateY(2px);
+        }
+
+        /* Custom Scrollbar for any overflow content (though strict no-scroll applied) */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155; 
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="min-h-screen relative bg-slate-900 bg-grid-pattern flex flex-col overflow-hidden">
+<!-- Decorative Scanning Line -->
+<div class="scan-line z-0"></div>
+<!-- Top Status Bar -->
+<div class="w-full h-10 bg-slate-800 border-b border-slate-700 flex justify-between items-center px-6 z-10">
+<div class="flex items-center space-x-4">
+<div class="flex items-center space-x-2">
+<div class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
+<p class="font-tech text-xs text-slate-400">SYSTEM: <span class="text-green-500 font-bold">ONLINE</span></p>
+</div>
+<div class="h-4 w-px bg-slate-600"></div>
+<p class="font-tech text-xs text-slate-400">SECURE CONNECTION ESTABLISHED</p>
+</div>
+<div class="font-tech text-xs text-amber-500 tracking-wider">
+            UNCLASSIFIED // FOUO
+        </div>
+</div>
+<!-- Main Content Area -->
+<div class="flex-1 flex items-center justify-center relative z-10">
+<!-- Left Side: Graphic / Branding (Optional, usually good for login context) -->
+<div class="hidden lg:flex flex-col justify-center items-start mr-16 max-w-sm">
+<div class="mb-6 border-l-4 border-amber-500 pl-6">
+<h1 class="font-heading text-6xl font-bold text-white leading-tight uppercase tracking-wide drop-shadow-lg">
+                    Army<br/>
+<span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-yellow-600">Eligibility</span>
+</h1>
+<h2 class="font-heading text-3xl font-light text-slate-300 uppercase tracking-widest mt-2">
+                    Prediction System
+                </h2>
+</div>
+<p class="text-slate-400 text-sm leading-relaxed mb-8 pl-6 border-l border-slate-700">
+                Advanced AI-driven analytics for recruitment assessment and candidate eligibility forecasting. Authorized personnel only.
+            </p>
+<div class="pl-6 grid grid-cols-2 gap-4 w-full">
+<div class="bg-slate-800/50 p-3 rounded border border-slate-700">
+<p class="font-tech text-xs text-slate-500 uppercase">Version</p>
+<p class="text-amber-500 font-bold">v.2.4.1</p>
+</div>
+<div class="bg-slate-800/50 p-3 rounded border border-slate-700">
+<p class="font-tech text-xs text-slate-500 uppercase">Latency</p>
+<p class="text-green-500 font-bold">12ms</p>
+</div>
+</div>
+</div>
+<!-- Right Side: Login Card -->
+<div class="w-[420px] tactical-card p-1">
+<!-- Corner Decorations -->
+<div class="corner-marker corner-tl"></div>
+<div class="corner-marker corner-tr"></div>
+<div class="corner-marker corner-bl"></div>
+<div class="corner-marker corner-br"></div>
+<div class="p-8">
+<!-- Card Header -->
+<div class="text-center mb-4">
+    <div class="w-16 h-16 mx-auto bg-gradient-to-br from-slate-700 to-slate-900 rounded-full flex items-center justify-center border-2 border-slate-600 shadow-inner mb-4">
+        <i class="fas fa-user-shield text-2xl text-amber-500"></i>
+    </div>
+    <h3 id="cardTitle" class="font-heading text-2xl font-bold uppercase text-white tracking-widest">Sign In</h3>
+    <p id="cardSubtitle" class="font-tech text-xs text-slate-500 mt-1">PLEASE ENTER YOUR CREDENTIALS</p>
+</div>
+<!-- toggle links -->
+<div class="flex justify-center space-x-4 mb-6">
+    <a href="#" id="showLogin" class="text-amber-500 font-bold">Sign In</a>
+    <a href="#" id="showRegister" class="text-slate-400 hover:text-amber-500">Create Account</a>
+</div>
+<!-- Login Form -->
+<form id="loginForm" class="space-y-5">
+<!-- Username Field -->
+<div class="input-icon-wrapper">
+<label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 ml-1">Service ID / Username</label>
+<div class="relative">
+<div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+<i class="fas fa-id-card text-slate-500 text-sm"></i>
+</div>
+<input id="username" name="username" class="military-input w-full pl-10 pr-3 py-3 rounded text-sm text-white placeholder-slate-500 focus:outline-none" placeholder="Enter your ID" type="text" required autocomplete="username"/>
+</div>
+</div>
+<!-- Password Field -->
+<div class="input-icon-wrapper">
+<label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 ml-1">Password</label>
+<div class="relative">
+<div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+<i class="fas fa-lock text-slate-500 text-sm"></i>
+</div>
+<input id="password" name="password" class="military-input w-full pl-10 pr-3 py-3 rounded text-sm text-white placeholder-slate-500 focus:outline-none" placeholder="••••••••" type="password" required autocomplete="current-password"/>
+</div>
+</div>
+<!-- Extras -->
+<!-- note: when running locally serve this page via the Express server (http://localhost:5000) so that prediction fetches work -->
+<div class="flex items-center justify-between text-xs mt-2">
+<label class="flex items-center text-slate-400 hover:text-white cursor-pointer transition-colors">
+<input class="form-checkbox h-3 w-3 text-amber-600 bg-slate-700 border-slate-500 rounded focus:ring-offset-slate-900 focus:ring-amber-500" type="checkbox"/>
+<span class="ml-2">Remember Me</span>
+</label>
+<a class="text-amber-500 hover:text-amber-400 transition-colors" href="#">Forgot Password?</a>
+</div>
+<!-- Submit Button -->
+<button id="loginSubmit" type="submit" class="btn-military w-full inline-block text-center text-white font-heading font-bold text-lg py-3 rounded shadow-lg uppercase tracking-widest mt-6 transition-transform">
+                        Access Portal
+                    </button>
+<p id="loginError" class="text-red-400 text-sm mt-2 hidden"></p>
+</form>
+
+<!-- Registration Form (hidden by default) -->
+<form id="registerForm" class="space-y-5 hidden">
+    <!-- Username Field -->
+    <div class="input-icon-wrapper">
+        <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 ml-1">Service ID / Username</label>
+        <div class="relative">
+            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <i class="fas fa-id-card text-slate-500 text-sm"></i>
+            </div>
+            <input id="regUsername" name="username" class="military-input w-full pl-10 pr-3 py-3 rounded text-sm text-white placeholder-slate-500 focus:outline-none" placeholder="Choose an ID" type="text" required autocomplete="username"/>
+        </div>
+    </div>
+    <!-- Password Field -->
+    <div class="input-icon-wrapper">
+        <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 ml-1">Password</label>
+        <div class="relative">
+            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <i class="fas fa-lock text-slate-500 text-sm"></i>
+            </div>
+            <input id="regPassword" name="password" class="military-input w-full pl-10 pr-3 py-3 rounded text-sm text-white placeholder-slate-500 focus:outline-none" placeholder="••••••••" type="password" required autocomplete="new-password"/>
+        </div>
+    </div>
+    <!-- Confirm Password Field -->
+    <div class="input-icon-wrapper">
+        <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 ml-1">Confirm Password</label>
+        <div class="relative">
+            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <i class="fas fa-lock text-slate-500 text-sm"></i>
+            </div>
+            <input id="regConfirm" name="confirm" class="military-input w-full pl-10 pr-3 py-3 rounded text-sm text-white placeholder-slate-500 focus:outline-none" placeholder="••••••••" type="password" required autocomplete="new-password"/>
+        </div>
+    </div>
+    <!-- Extras: link back to sign in -->
+    <div class="text-center text-xs mt-2">
+        <a href="#" id="toSignIn" class="text-amber-500 hover:text-amber-400 transition-colors">Already have an account? Sign In</a>
+    </div>
+    <!-- Submit Button -->
+    <button id="registerSubmit" type="submit" class="btn-military w-full inline-block text-center text-white font-heading font-bold text-lg py-3 rounded shadow-lg uppercase tracking-widest mt-6 transition-transform">
+        Create Account
+    </button>
+    <p id="registerError" class="text-red-400 text-sm mt-2 hidden"></p>
+</form>
+
+<!-- Footer Warning -->
+<div class="mt-8 pt-4 border-t border-slate-700/50 text-center">
+<p class="font-tech text-[10px] text-slate-500 leading-tight">
+                        WARNING: This system is for the use of authorized users only. Individuals using this computer system without authority, or in excess of their authority, are subject to having all of their activities on this system monitored and recorded.
+                    </p>
+</div>
+</div>
+</div>
+</div>
+<!-- Bottom Decoration -->
+<div class="absolute bottom-4 left-6 text-slate-600 font-tech text-xs opacity-50">
+<p>TERMINAL: T-800-X</p>
+<p>LOC: HQ-NODE-01</p>
+</div>
+<!-- Background Elements -->
+<div class="absolute bottom-0 right-0 w-64 h-64 bg-amber-500 rounded-full filter blur-[120px] opacity-10 pointer-events-none"></div>
+<div class="absolute top-0 left-0 w-64 h-64 bg-slate-600 rounded-full filter blur-[100px] opacity-10 pointer-events-none"></div>
+<script>
+    const loginForm = document.getElementById('loginForm');
+    const usernameInput = document.getElementById('username');
+    const passwordInput = document.getElementById('password');
+    const loginError = document.getElementById('loginError');
+
+    async function goToPredict() {
+        try {
+            const res = await fetch('/predict', { method: 'HEAD' });
+            if (res.ok) {
+                window.location = '/predict';
+                return;
+            }
+        } catch (e) {
+            // network error or running via file:// — fall back
+        }
+        window.location = 'predict.html';
+    }
+
+    if (loginForm) {
+        loginForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const u = usernameInput.value.trim();
+            const p = passwordInput.value.trim();
+            if (!u || !p) {
+                loginError.textContent = 'Please enter both username and password.';
+                loginError.classList.remove('hidden');
+                if (!u) usernameInput.focus(); else passwordInput.focus();
+                return;
+            }
+            try {
+                const res = await fetch('/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: u, password: p })
+                });
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    goToPredict();
+                } else {
+                    loginError.textContent = data.message || 'Invalid credentials.';
+                    loginError.classList.remove('hidden');
+                }
+            } catch (err) {
+                loginError.textContent = 'Server error, try again.';
+                loginError.classList.remove('hidden');
+            }
+        });
+
+        [usernameInput, passwordInput].forEach(inp => {
+            inp.addEventListener('input', () => {
+                if (!loginError.classList.contains('hidden')) {
+                    loginError.classList.add('hidden');
+                }
+            });
+        });
+    }
+
+    // registration handling
+    const registerForm = document.getElementById('registerForm');
+    const regUsername = document.getElementById('regUsername');
+    const regPassword = document.getElementById('regPassword');
+    const regConfirm = document.getElementById('regConfirm');
+    const registerError = document.getElementById('registerError');
+
+    function switchTo(mode) {
+        const isLogin = mode === 'login';
+        loginForm.classList.toggle('hidden', !isLogin);
+        registerForm.classList.toggle('hidden', isLogin);
+        document.getElementById('cardTitle').textContent = isLogin ? 'Sign In' : 'Create Account';
+        document.getElementById('cardSubtitle').textContent = isLogin ? 'PLEASE ENTER YOUR CREDENTIALS' : 'REGISTER NEW USER';
+        document.getElementById('showLogin').classList.toggle('text-amber-500', isLogin);
+        document.getElementById('showRegister').classList.toggle('text-amber-500', !isLogin);
+    }
+
+    document.getElementById('showLogin').addEventListener('click', e => {
+        e.preventDefault();
+        switchTo('login');
+    });
+    document.getElementById('showRegister').addEventListener('click', e => {
+        e.preventDefault();
+        switchTo('register');
+    });
+    document.getElementById('toSignIn').addEventListener('click', e => {
+        e.preventDefault();
+        switchTo('login');
+    });
+
+    if (registerForm) {
+        registerForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const u = regUsername.value.trim();
+            const p = regPassword.value.trim();
+            const c = regConfirm.value.trim();
+            if (!u || !p || !c) {
+                registerError.textContent = 'All fields are required.';
+                registerError.classList.remove('hidden');
+                return;
+            }
+            if (p !== c) {
+                registerError.textContent = 'Passwords do not match.';
+                registerError.classList.remove('hidden');
+                regConfirm.focus();
+                return;
+            }
+            try {
+                const res = await fetch('/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: u, password: p })
+                });
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    // auto-login or redirect
+                    goToPredict();
+                } else {
+                    registerError.textContent = data.message || 'Registration failed.';
+                    registerError.classList.remove('hidden');
+                }
+            } catch (err) {
+                registerError.textContent = 'Server error, try again.';
+                registerError.classList.remove('hidden');
+            }
+        });
+
+        [regUsername, regPassword, regConfirm].forEach(inp => {
+            inp.addEventListener('input', () => {
+                if (!registerError.classList.contains('hidden')) {
+                    registerError.classList.add('hidden');
+                }
+            });
+        });
+    }
+
+    // set initial mode based on URL
+    if (window.location.pathname.endsWith('/register') || window.location.hash === '#register' || window.location.search.includes('mode=register')) {
+        switchTo('register');
+    }
+</script>
+</body>
+</html>
+

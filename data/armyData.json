@@ -1,0 +1,17 @@
+[
+  { "age": 21, "height": 175, "weight": 70, "education": "Bachelors",    "running": 10, "pushups": 50, "situps": 60, "eligible": true  },
+  { "age": 18, "height": 168, "weight": 65, "education": "High School",  "running": 12, "pushups": 30, "situps": 40, "eligible": false },
+  { "age": 25, "height": 180, "weight": 80, "education": "Masters",      "running": 9,  "pushups": 70, "situps": 80, "eligible": true  },
+  { "age": 22, "height": 172, "weight": 75, "education": "Bachelors",    "running": 11, "pushups": 45, "situps": 55, "eligible": true  },
+  { "age": 30, "height": 178, "weight": 90, "education": "High School",  "running": 14, "pushups": 25, "situps": 30, "eligible": false },
+  { "age": 19, "height": 165, "weight": 60, "education": "High School",  "running": 13, "pushups": 28, "situps": 35, "eligible": false },
+  { "age": 24, "height": 182, "weight": 78, "education": "Bachelors",    "running": 10, "pushups": 55, "situps": 65, "eligible": true  },
+  { "age": 28, "height": 176, "weight": 85, "education": "GED",          "running": 12, "pushups": 35, "situps": 40, "eligible": false },
+  { "age": 20, "height": 170, "weight": 68, "education": "Associates",   "running": 11, "pushups": 42, "situps": 50, "eligible": true  },
+  { "age": 23, "height": 185, "weight": 82, "education": "Masters",      "running": 9,  "pushups": 65, "situps": 75, "eligible": true  },
+  { "age": 34, "height": 174, "weight": 95, "education": "High School",  "running": 15, "pushups": 20, "situps": 25, "eligible": false },
+  { "age": 26, "height": 179, "weight": 77, "education": "Bachelors",    "running": 10, "pushups": 48, "situps": 58, "eligible": true  },
+  { "age": 17, "height": 163, "weight": 58, "education": "High School",  "running": 14, "pushups": 22, "situps": 28, "eligible": false },
+  { "age": 27, "height": 181, "weight": 79, "education": "Masters",      "running": 9,  "pushups": 60, "situps": 70, "eligible": true  },
+  { "age": 32, "height": 170, "weight": 92, "education": "GED",          "running": 16, "pushups": 18, "situps": 22, "eligible": false }
+]

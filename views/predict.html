@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Candidate Portfolio Form — Army Eligibility Prediction</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&amp;family=Oswald:wght@400;500;700&amp;family=Share+Tech+Mono&amp;display=swap"
+        rel="stylesheet" />
+    <style>
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+        }
+
+        /* Tactical Borders */
+        .tactical-border {
+            border: 1px solid #334155;
+            position: relative;
+            background-color: #1e293b;
+        }
+
+        .tactical-border::before {
+            content: '';
+            position: absolute;
+            top: -1px;
+            left: -1px;
+            width: 10px;
+            height: 10px;
+            border-top: 2px solid #fbbf24;
+            border-left: 2px solid #fbbf24;
+        }
+
+        .tactical-border::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            right: -1px;
+            width: 10px;
+            height: 10px;
+            border-bottom: 2px solid #fbbf24;
+            border-right: 2px solid #fbbf24;
+        }
+
+        /* Form Inputs */
+        .military-input {
+            background-color: #0f172a;
+            border: 1px solid #475569;
+            color: #fbbf24;
+            font-family: 'Share Tech Mono', monospace;
+            transition: all 0.2s;
+        }
+
+        .military-input:focus {
+            border-color: #fbbf24;
+            outline: none;
+            box-shadow: 0 0 0 1px #fbbf24;
+        }
+
+        .military-label {
+            font-family: 'Oswald', sans-serif;
+            letter-spacing: 0.05em;
+            color: #94a3b8;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+        }
+
+        /* Typography */
+        .font-tech {
+            font-family: 'Share Tech Mono', monospace;
+        }
+
+        .font-heading {
+            font-family: 'Oswald', sans-serif;
+        }
+
+        /* Button */
+        .btn-action {
+            background-color: #d97706;
+            transition: all 0.2s;
+        }
+
+        .btn-action:hover {
+            background-color: #b45309;
+            transform: translateY(-1px);
+        }
+
+        .btn-action:active {
+            transform: translateY(1px);
+        }
+
+        .btn-logout {
+            background: transparent;
+            border: 1px solid #475569;
+            transition: all 0.2s;
+        }
+
+        .btn-logout:hover {
+            border-color: #ef4444;
+            color: #ef4444;
+        }
+
+        /* Grid Background */
+        .grid-bg {
+            background-color: #0f172a;
+            background-image: radial-gradient(#1e293b 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+        }
+
+        /* Result panel animation */
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-enter {
+            animation: slideUp 0.35s ease-out forwards;
+        }
+
+        /* Score ring */
+        .score-ring {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .score-ring::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            border: 4px solid #334155;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex flex-col">
+    <!-- Header Status Bar -->
+    <div class="h-12 bg-gray-900 border-b border-gray-700 flex items-center justify-between px-6 shrink-0">
+        <div class="flex items-center gap-4">
+            <div class="flex items-center gap-2">
+                <i class="fas fa-server text-green-500 text-xs"></i>
+                <p class="font-tech text-xs text-green-500">DATA ENTRY NODE: ACTIVE</p>
+            </div>
+            <div class="h-4 w-px bg-gray-700"></div>
+            <p class="font-heading text-lg text-white tracking-widest">ARMY ELIGIBILITY <span
+                    class="text-amber-500">PREDICTION SYSTEM</span></p>
+        </div>
+        <div class="flex items-center gap-4">
+            <a href="/dashboard" class="btn-logout px-3 py-1.5 rounded text-xs font-heading uppercase tracking-wider text-amber-500 flex items-center gap-1.5 border-amber-500/50 hover:border-amber-400 hover:text-amber-400">
+                <i class="fas fa-database"></i> Database
+            </a>
+            <div class="text-right">
+                <p class="font-tech text-[10px] text-gray-400">OPERATOR</p>
+                <p id="sessionUser" class="font-tech text-xs text-amber-500">—</p>
+            </div>
+            <a href="/logout" id="logoutBtn"
+                class="btn-logout px-3 py-1.5 rounded text-xs font-heading uppercase tracking-wider text-gray-400 flex items-center gap-1.5">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="flex-1 p-6 flex gap-6 overflow-auto bg-gray-900 relative">
+        <!-- Background blurs -->
+        <div
+            class="absolute top-0 right-0 w-96 h-96 bg-blue-900 rounded-full filter blur-3xl opacity-5 pointer-events-none">
+        </div>
+        <div
+            class="absolute bottom-0 left-0 w-96 h-96 bg-amber-900 rounded-full filter blur-3xl opacity-5 pointer-events-none">
+        </div>
+
+        <!-- Left Column: Personal Information -->
+        <div class="w-1/3 flex flex-col gap-4 z-10">
+            <div class="tactical-border p-1 h-full flex flex-col">
+                <div class="bg-gray-800/50 p-4 border-b border-gray-700 flex items-center justify-between">
+                    <p class="font-heading text-amber-500 text-xl"><i class="fas fa-id-card mr-2"></i>Personal Data</p>
+                    <div class="h-2 w-2 bg-amber-500 rounded-full animate-pulse"></div>
+                </div>
+                <div class="p-6 flex-1 flex flex-col gap-6">
+                    <!-- Photo Upload -->
+                    <div class="flex items-center gap-4 mb-2">
+                        <input type="file" id="photoUpload" accept="image/*" class="hidden" />
+                        <div id="photoContainer"
+                            class="w-24 h-24 bg-gray-800 border-2 border-dashed border-gray-600 flex flex-col items-center justify-center text-gray-500 rounded cursor-pointer hover:border-amber-500 transition-colors">
+                            <i class="fas fa-camera mb-1"></i>
+                            <span class="text-[10px] uppercase">Upload</span>
+                        </div>
+                        <div class="flex-1">
+                            <p class="font-tech text-xs text-gray-400 mb-1">CANDIDATE ID: AUTO-GEN</p>
+                            <div class="h-1 w-full bg-gray-700 rounded overflow-hidden">
+                                <div id="profileBar" class="h-full bg-amber-500 transition-all duration-500"
+                                    style="width: 0%">
+                                </div>
+                            </div>
+                            <p id="profilePct" class="text-[10px] text-gray-500 mt-1">Profile completion: 0%</p>
+                        </div>
+                    </div>
+                    <!-- Name -->
+                    <div>
+                        <label class="military-label block mb-1">Full Name</label>
+                        <div class="relative">
+                            <i class="fas fa-user absolute left-3 top-3 text-gray-500 text-sm"></i>
+                            <input id="fullName" class="military-input w-full py-2 pl-10 pr-3 rounded text-sm"
+                                placeholder="LAST, FIRST MIDDLE" type="text" pattern="[A-Za-z\s,\.\-]+" />
+                        </div>
+                        <p id="nameError" class="text-red-400 text-xs mt-1 hidden"><i
+                                class="fas fa-exclamation-triangle mr-1"></i>Only letters, spaces, and commas are
+                            allowed</p>
+                    </div>
+                    <!-- Age & Gender -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="military-label block mb-1">Age</label>
+                            <div class="relative">
+                                <i class="fas fa-birthday-cake absolute left-3 top-3 text-gray-500 text-sm"></i>
+                                <input id="age" class="military-input w-full py-2 pl-10 pr-3 rounded text-sm"
+                                    placeholder="17-35" type="number" min="17" max="35" />
+                            </div>
+                        </div>
+                        <div>
+                            <label class="military-label block mb-1">Gender</label>
+                            <div class="relative">
+                                <i class="fas fa-venus-mars absolute left-3 top-3 text-gray-500 text-sm"></i>
+                                <select id="gender"
+                                    class="military-input w-full py-2 pl-10 pr-3 rounded text-sm appearance-none">
+                                    <option>Male</option>
+                                    <option>Female</option>
+                                </select>
+                                <i
+                                    class="fas fa-caret-down absolute right-3 top-3 text-gray-500 text-xs pointer-events-none"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Education -->
+                    <div>
+                        <label class="military-label block mb-1">Education / Study</label>
+                        <div class="relative">
+                            <i class="fas fa-graduation-cap absolute left-3 top-3 text-gray-500 text-sm"></i>
+                            <select id="education"
+                                class="military-input w-full py-2 pl-10 pr-3 rounded text-sm appearance-none">
+                                <option>High School Diploma</option>
+                                <option>GED</option>
+                                <option>Associate's Degree</option>
+                                <option>Bachelor's Degree</option>
+                                <option>Master's or Higher</option>
+                            </select>
+                            <i
+                                class="fas fa-caret-down absolute right-3 top-3 text-gray-500 text-xs pointer-events-none"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Middle Column: Biometrics -->
+        <div class="w-1/3 flex flex-col gap-4 z-10">
+            <div class="tactical-border p-1 h-full flex flex-col">
+                <div class="bg-gray-800/50 p-4 border-b border-gray-700 flex items-center justify-between">
+                    <p class="font-heading text-amber-500 text-xl"><i class="fas fa-weight-scale mr-2"></i>Biometrics
+                    </p>
+                    <i class="fas fa-dna text-gray-600"></i>
+                </div>
+                <div class="p-6 flex-1 flex flex-col gap-6">
+                    <!-- Weight & Height -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="military-label block mb-1">Weight (kg)</label>
+                            <div class="relative">
+                                <i class="fas fa-weight absolute left-3 top-3 text-gray-500 text-sm"></i>
+                                <input id="weight" class="military-input w-full py-2 pl-10 pr-3 rounded text-sm"
+                                    placeholder="00.0" type="number" min="30" max="150" />
+                            </div>
+                            <p id="weightError" class="text-red-400 text-xs mt-1 hidden"><i
+                                    class="fas fa-exclamation-triangle mr-1"></i>Invalid number — max 150 kg</p>
+                        </div>
+                        <div>
+                            <label class="military-label block mb-1">Height (cm)</label>
+                            <div class="relative">
+                                <i class="fas fa-ruler-vertical absolute left-3 top-3 text-gray-500 text-sm"></i>
+                                <input id="height" class="military-input w-full py-2 pl-10 pr-3 rounded text-sm"
+                                    placeholder="000" type="number" min="100" max="220" />
+                            </div>
+                        </div>
+                    </div>
+                    <!-- BMI Visualiser -->
+                    <div class="bg-gray-800 p-4 rounded border border-gray-700">
+                        <div class="flex justify-between items-end mb-2">
+                            <label class="military-label">Body Mass Index</label>
+                            <span id="bmiValue" class="font-tech text-xl text-white">--.-</span>
+                        </div>
+                        <div class="h-2 w-full bg-gray-700 rounded-full overflow-hidden relative">
+                            <div class="flex h-full w-full">
+                                <div class="w-1/4 bg-blue-500 h-full"></div>
+                                <div class="w-2/4 bg-green-500 h-full"></div>
+                                <div class="w-1/4 bg-red-500 h-full"></div>
+                            </div>
+                            <div id="bmiMarker" class="absolute top-0 h-full w-0.5 bg-white transition-all duration-300"
+                                style="left: 0%"></div>
+                        </div>
+                        <div class="flex justify-between text-[10px] text-gray-500 mt-1 font-tech">
+                            <span>Under</span>
+                            <span>Normal</span>
+                            <span>Over</span>
+                        </div>
+                    </div>
+                    <!-- Medical Pre-Screen -->
+                    <div class="space-y-3">
+                        <label class="military-label block border-b border-gray-700 pb-1">Medical Pre-Screen</label>
+                        <div
+                            class="flex items-center justify-between bg-gray-800/50 p-3 rounded border border-gray-700">
+                            <span class="text-sm text-gray-300">Vision 20/20</span>
+                            <input id="visionCheck"
+                                class="form-checkbox h-4 w-4 text-amber-500 rounded border-gray-600 bg-gray-700 focus:ring-offset-gray-900"
+                                type="checkbox" />
+                        </div>
+                        <div
+                            class="flex items-center justify-between bg-gray-800/50 p-3 rounded border border-gray-700">
+                            <span class="text-sm text-gray-300">No Major Surgeries</span>
+                            <input
+                                class="form-checkbox h-4 w-4 text-amber-500 rounded border-gray-600 bg-gray-700 focus:ring-offset-gray-900"
+                                type="checkbox" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Performance Stats + Results -->
+        <div class="w-1/3 flex flex-col gap-4 z-10">
+            <div class="tactical-border p-1 h-full flex flex-col">
+                <div class="bg-gray-800/50 p-4 border-b border-gray-700 flex items-center justify-between">
+                    <p class="font-heading text-amber-500 text-xl"><i class="fas fa-running mr-2"></i>Performance</p>
+                    <i class="fas fa-stopwatch text-gray-600"></i>
+                </div>
+                <div class="p-6 flex-1 flex flex-col gap-6">
+                    <!-- Running -->
+                    <div>
+                        <label class="military-label block mb-1">Run Time</label>
+                        <div class="flex gap-2">
+                            <div class="relative flex-1">
+                                <input id="runMin" class="military-input w-full py-2 px-3 rounded text-sm text-center"
+                                    placeholder="KM" type="number" min="0" max="30" />
+                            </div>
+                            <span class="text-gray-500 self-center">:</span>
+                            <div class="relative flex-1">
+                                <input id="runSec" class="military-input w-full py-2 px-3 rounded text-sm text-center"
+                                    placeholder="Time" type="number" min="0" max="59" />
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Fitness Level -->
+                    <div class="mb-4">
+                        <label class="military-label block mb-2">Fitness Level</label>
+                        <div class="flex gap-2">
+                            <button type="button" id="btnBeginner" class="flex-1 military-input py-2 rounded text-sm hover:border-amber-500 focus:bg-amber-600 focus:text-white transition-colors" onclick="selectFitness('beginner')">Beginner</button>
+                            <button type="button" id="btnIntermediate" class="flex-1 military-input py-2 rounded text-sm hover:border-amber-500 focus:bg-amber-600 focus:text-white transition-colors" onclick="selectFitness('intermediate')">Intermediate</button>
+                            <button type="button" id="btnFit" class="flex-1 military-input py-2 rounded text-sm hover:border-amber-500 focus:bg-amber-600 focus:text-white transition-colors" onclick="selectFitness('fit')">Fit</button>
+                        </div>
+                        <input type="hidden" id="fitnessLevel" value="" />
+                        <p id="fitnessError" class="text-red-400 text-xs mt-1 hidden"><i class="fas fa-exclamation-triangle mr-1"></i>Please select your fitness level</p>
+                    </div>
+
+                    <!-- Strength -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="military-label block mb-1">Push-ups (2 min)</label>
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <i class="fas fa-hand-rock text-gray-500 text-xs"></i>
+                                </div>
+                                <input id="pushups" class="military-input w-full py-2 pl-10 pr-3 rounded text-sm"
+                                    placeholder="Count" type="number" min="0" />
+                            </div>
+                        </div>
+                        <div>
+                            <label class="military-label block mb-1">Sit-ups (2 min)</label>
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <i class="fas fa-child text-gray-500 text-xs"></i>
+                                </div>
+                                <input id="situps" class="military-input w-full py-2 pl-10 pr-3 rounded text-sm"
+                                    placeholder="Count" type="number" min="0" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Result Panel (replaces alert) -->
+                    <div id="resultPanel" class="mt-auto bg-gray-800 border border-gray-700 p-4 rounded text-center">
+                        <p class="font-tech text-xs text-gray-400 mb-1">ESTIMATED ELIGIBILITY SCORE</p>
+                        <p id="scoreDisplay" class="font-heading text-4xl text-gray-600">—%</p>
+                        <p id="resultLabel" class="text-sm text-gray-500 mt-2">Submit metrics to calculate</p>
+                    </div>
+
+                    <!-- Action Button -->
+                    <button id="evaluateBtn"
+                        class="w-full btn-action py-3 font-heading font-bold text-white tracking-widest uppercase rounded shadow-lg flex items-center justify-center gap-2">
+                        <i class="fas fa-search"></i> Evaluate Candidate
+                    </button>
+
+                    <!-- Save Button (Hidden initially) -->
+                    <button id="saveBtn" style="display: none;"
+                        class="w-full bg-green-600 hover:bg-green-700 text-white py-3 font-heading font-bold tracking-widest uppercase rounded shadow-lg flex items-center justify-center gap-2 transition-colors mt-2">
+                        <i class="fas fa-save"></i> Save to Database
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="h-2 bg-gray-900 border-t border-gray-800 flex shrink-0">
+        <div class="w-1/12 bg-amber-600"></div>
+        <div class="w-1/12 bg-gray-800"></div>
+        <div class="w-1/12 bg-amber-600"></div>
+        <div class="flex-1 bg-gray-900"></div>
+        <div class="w-24 bg-gray-800 flex items-center justify-center">
+            <div class="h-1 w-1 bg-green-500 rounded-full mx-1"></div>
+            <div class="h-1 w-1 bg-green-500 rounded-full mx-1"></div>
+            <div class="h-1 w-1 bg-green-500 rounded-full mx-1"></div>
+        </div>
+    </div>
+
+    <script>
+        // -------------------------------------------------------------------
+        // Session: show username in header
+        // -------------------------------------------------------------------
+        fetch('/api/session')
+            .then(r => r.json())
+            .then(d => {
+                if (d.loggedIn) document.getElementById('sessionUser').textContent = d.username.toUpperCase();
+            })
+            .catch(() => { });
+
+        // -------------------------------------------------------------------
+        // Photo upload
+        // -------------------------------------------------------------------
+        const photoContainer = document.getElementById('photoContainer');
+        const photoUpload = document.getElementById('photoUpload');
+        if (photoContainer && photoUpload) {
+            photoContainer.addEventListener('click', () => photoUpload.click());
+            photoUpload.addEventListener('change', (evt) => {
+                const file = evt.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    photoContainer.innerHTML = '<img src="' + e.target.result + '" alt="photo" class="w-full h-full object-cover rounded" />';
+                    updateProfileCompletion();
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // -------------------------------------------------------------------
+        // Profile completion tracker
+        // -------------------------------------------------------------------
+        const profileBar = document.getElementById('profileBar');
+        const profilePct = document.getElementById('profilePct');
+
+        function updateProfileCompletion() {
+            const fields = [
+                { filled: !!document.getElementById('fullName').value.trim() },
+                { filled: !!document.getElementById('age').value },
+                { filled: !!document.getElementById('weight').value },
+                { filled: !!document.getElementById('height').value },
+                { filled: !!document.getElementById('runMin').value },
+                { filled: !!document.getElementById('runSec').value },
+                { filled: !!document.getElementById('pushups').value },
+                { filled: !!document.getElementById('situps').value },
+                { filled: !!document.getElementById('fitnessLevel').value },
+                { filled: !!photoContainer.querySelector('img') },
+                { filled: !!document.getElementById('visionCheck').checked },
+            ];
+            const filledCount = fields.filter(f => f.filled).length;
+            const pct = Math.round((filledCount / fields.length) * 100);
+            profileBar.style.width = pct + '%';
+            profilePct.textContent = 'Profile completion: ' + pct + '%';
+
+            // Color changes based on completion
+            if (pct < 40) {
+                profileBar.className = 'h-full bg-red-500 transition-all duration-500';
+            } else if (pct < 75) {
+                profileBar.className = 'h-full bg-amber-500 transition-all duration-500';
+            } else {
+                profileBar.className = 'h-full bg-green-500 transition-all duration-500';
+            }
+        }
+
+        // Attach to all tracked inputs
+        ['fullName', 'age', 'weight', 'height', 'runMin', 'runSec', 'pushups', 'situps', 'fitnessLevel'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.addEventListener('input', updateProfileCompletion);
+        });
+        const visionEl = document.getElementById('visionCheck');
+        if (visionEl) visionEl.addEventListener('change', updateProfileCompletion);
+
+        // -------------------------------------------------------------------
+        // Fitness Level Selection
+        // -------------------------------------------------------------------
+        function selectFitness(level) {
+            const fitnessLevelInput = document.getElementById('fitnessLevel');
+            const btnBeginner = document.getElementById('btnBeginner');
+            const btnIntermediate = document.getElementById('btnIntermediate');
+            const btnFit = document.getElementById('btnFit');
+
+            // Reset styles
+            [btnBeginner, btnIntermediate, btnFit].forEach(btn => {
+                btn.classList.remove('bg-amber-600', 'text-white', 'border-amber-500');
+            });
+
+            // Set active style
+            let activeBtn;
+            if (level === 'beginner') activeBtn = btnBeginner;
+            else if (level === 'intermediate') activeBtn = btnIntermediate;
+            else if (level === 'fit') activeBtn = btnFit;
+
+            if (activeBtn) {
+                activeBtn.classList.add('bg-amber-600', 'text-white', 'border-amber-500');
+            }
+
+            fitnessLevelInput.value = level;
+            
+            // Trigger input event to update profile completion
+            const evt = new Event('input');
+            fitnessLevelInput.dispatchEvent(evt);
+            
+            document.getElementById('fitnessError').classList.add('hidden');
+        }
+
+        // -------------------------------------------------------------------
+        // BMI calculator
+        // -------------------------------------------------------------------
+        const weightInput = document.getElementById('weight');
+        const heightInput = document.getElementById('height');
+        const bmiValue = document.getElementById('bmiValue');
+        const bmiMarker = document.getElementById('bmiMarker');
+
+        function calculateBMI() {
+            const w = parseFloat(weightInput.value);
+            const h = parseFloat(heightInput.value);
+            if (!w || !h || w <= 0 || h <= 0) {
+                bmiValue.textContent = '--.-';
+                bmiMarker.style.left = '0%';
+                return;
+            }
+            const hm = h / 100;
+            const bmi = w / (hm * hm);
+            bmiValue.textContent = bmi.toFixed(1);
+
+            // position the white marker along the bar (0-100 %)
+            let pct = 0;
+            if (bmi < 18.5) pct = (bmi / 18.5) * 25;
+            else if (bmi < 25) pct = 25 + ((bmi - 18.5) / 6.5) * 50;
+            else pct = 75 + Math.min(((bmi - 25) / 10) * 25, 25);
+            bmiMarker.style.left = pct + '%';
+        }
+        if (weightInput && heightInput) {
+            weightInput.addEventListener('input', calculateBMI);
+            heightInput.addEventListener('input', calculateBMI);
+        }
+
+        // -------------------------------------------------------------------
+        // Name validation — letters, spaces, commas, hyphens, dots only
+        // -------------------------------------------------------------------
+        const fullNameInput = document.getElementById('fullName');
+        const nameError = document.getElementById('nameError');
+        if (fullNameInput) {
+            fullNameInput.addEventListener('input', () => {
+                const val = fullNameInput.value;
+                if (/[0-9]/.test(val)) {
+                    fullNameInput.value = val.replace(/[0-9]/g, '');
+                    nameError.classList.remove('hidden');
+                    fullNameInput.style.borderColor = '#ef4444';
+                } else {
+                    nameError.classList.add('hidden');
+                    fullNameInput.style.borderColor = '';
+                }
+            });
+        }
+
+        // -------------------------------------------------------------------
+        // Weight validation — max 150 kg
+        // -------------------------------------------------------------------
+        const weightError = document.getElementById('weightError');
+        if (weightInput) {
+            weightInput.addEventListener('input', () => {
+                calculateBMI();
+                const w = parseFloat(weightInput.value);
+                if (w > 150) {
+                    weightError.classList.remove('hidden');
+                    weightInput.style.borderColor = '#ef4444';
+                } else {
+                    weightError.classList.add('hidden');
+                    weightInput.style.borderColor = '';
+                }
+            });
+        }
+
+        // -------------------------------------------------------------------
+        // Evaluate candidate
+        // -------------------------------------------------------------------
+        const evalBtn = document.getElementById('evaluateBtn');
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const resultLabel = document.getElementById('resultLabel');
+        const resultPanel = document.getElementById('resultPanel');
+
+        if (evalBtn) {
+            evalBtn.addEventListener('click', async () => {
+                const data = {
+                    age: parseFloat(document.getElementById('age').value) || 0,
+                    gender: document.getElementById('gender').value,
+                    education: document.getElementById('education').value,
+                    weight: parseFloat(document.getElementById('weight').value) || 0,
+                    height: parseFloat(document.getElementById('height').value) || 0,
+                    runMin: parseFloat(document.getElementById('runMin').value) || 0,
+                    runSec: parseFloat(document.getElementById('runSec').value) || 0,
+                    pushups: parseFloat(document.getElementById('pushups').value) || 0,
+                    situps: parseFloat(document.getElementById('situps').value) || 0,
+                    fitnessLevel: document.getElementById('fitnessLevel').value,
+                };
+
+                // quick client-side validation
+                if (!data.age || !data.weight || !data.height) {
+                    resultLabel.textContent = 'Please fill in age, weight, and height.';
+                    resultLabel.className = 'text-sm text-red-400 mt-2';
+                    return;
+                }
+                if (data.weight > 150) {
+                    resultLabel.textContent = 'Invalid weight — maximum is 150 kg.';
+                    resultLabel.className = 'text-sm text-red-400 mt-2';
+                    return;
+                }
+                if (!data.fitnessLevel) {
+                    document.getElementById('fitnessError').classList.remove('hidden');
+                    resultLabel.textContent = 'Please select your fitness level.';
+                    resultLabel.className = 'text-sm text-red-400 mt-2';
+                    return;
+                }
+
+                evalBtn.disabled = true;
+                evalBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Evaluating...';
+
+                try {
+                    const res = await fetch('/evaluate', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(data),
+                    });
+                    const resp = await res.json();
+
+                    // animate result panel
+                    resultPanel.classList.remove('result-enter');
+                    void resultPanel.offsetWidth; // trigger reflow
+                    resultPanel.classList.add('result-enter');
+
+                    const visionOk = document.getElementById('visionCheck').checked;
+                    const finalScore = visionOk ? resp.score : 0;
+                    const isEligible = visionOk && resp.result === 'Eligible' && finalScore >= 50;
+                    const finalResult = isEligible ? 'Eligible' : 'Not Eligible';
+
+                    scoreDisplay.textContent = finalScore + '%';
+                    scoreDisplay.className = 'font-heading text-4xl mt-1 ' + (isEligible ? 'text-green-400' : 'text-red-400');
+
+                    resultPanel.style.borderColor = isEligible ? '#22c55e' : '#ef4444';
+
+                    resultLabel.textContent = finalResult.toUpperCase();
+                    resultLabel.className = 'text-lg font-heading tracking-widest mt-2 ' + (isEligible ? 'text-green-400' : 'text-red-400');
+
+                    // Show Save Button and store state
+                    window.lastEvaluatedCandidate = { ...data, isEligible };
+                    const saveBtn = document.getElementById('saveBtn');
+                    if (saveBtn) {
+                        saveBtn.style.display = 'flex';
+                        saveBtn.disabled = false;
+                        saveBtn.innerHTML = '<i class="fas fa-save"></i> Save to Database';
+                        saveBtn.classList.remove('bg-gray-600', 'hover:bg-gray-700');
+                        saveBtn.classList.add('bg-green-600', 'hover:bg-green-700');
+                    }
+                } catch (err) {
+                    console.error(err);
+                    resultLabel.textContent = 'Server error — make sure the app is running on localhost:5000';
+                    resultLabel.className = 'text-sm text-red-400 mt-2';
+                } finally {
+                    evalBtn.disabled = false;
+                    evalBtn.innerHTML = '<i class="fas fa-search"></i> Evaluate Candidate';
+                }
+            });
+        }
+
+        // -------------------------------------------------------------------
+        // Save candidate
+        // -------------------------------------------------------------------
+        const saveBtn = document.getElementById('saveBtn');
+        if (saveBtn) {
+            saveBtn.addEventListener('click', async () => {
+                if (!window.lastEvaluatedCandidate) return;
+                
+                saveBtn.disabled = true;
+                saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+                
+                try {
+                    const res = await fetch('/api/save-candidate', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(window.lastEvaluatedCandidate),
+                    });
+                    const resp = await res.json();
+                    if (resp.success) {
+                        saveBtn.innerHTML = '<i class="fas fa-check"></i> Saved Successfully';
+                        saveBtn.classList.replace('bg-green-600', 'bg-gray-600');
+                        saveBtn.classList.replace('hover:bg-green-700', 'hover:bg-gray-700');
+                    } else {
+                        saveBtn.innerHTML = '<i class="fas fa-times"></i> Save Failed';
+                        saveBtn.disabled = false;
+                    }
+                } catch (err) {
+                    saveBtn.innerHTML = '<i class="fas fa-times"></i> Error Saving';
+                    saveBtn.disabled = false;
+                }
+            });
+        }
+    </script>
+</body>
+
+</html>
